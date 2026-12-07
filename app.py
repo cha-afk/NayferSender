@@ -3,8 +3,11 @@ import json
 import time
 import random
 import threading
+import urllib.request
 from datetime import datetime
 from flask import Flask, render_template, request, jsonify, Response
+
+CURRENT_VERSION = '1.0.0'
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -902,6 +905,53 @@ def api_logs_clear():
             if f.endswith('.log'):
                 os.remove(os.path.join(log_dir, f))
     return jsonify({'ok': True})
+
+
+# ─── Update Checker ───
+
+_update_cache = {'version': None, 'url': None, 'checked': 0}
+
+@app.route('/api/update-check')
+def api_update_check():
+    now = time.time()
+    if _update_cache['version'] and now - _update_cache['checked'] < 3600:
+        return jsonify({
+            'current': CURRENT_VERSION,
+            'latest': _update_cache['version'],
+            'update_available': _update_cache['version'] != CURRENT_VERSION,
+            'url': _update_cache['url'],
+        })
+    try:
+        headers = {'Accept': 'application/vnd.github.v3+json', 'User-Agent': 'NayferSender'}
+        try:
+            import subprocess
+            token = subprocess.check_output(['gh', 'auth', 'token'], stderr=subprocess.DEVNULL, timeout=3).decode().strip()
+            if token:
+                headers['Authorization'] = f'token {token}'
+        except Exception:
+            pass
+        req = urllib.request.Request(
+            'https://api.github.com/repos/cha-afk/NayferSender/releases/latest',
+            headers=headers
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.loads(resp.read())
+        latest = data.get('tag_name', '').lstrip('v')
+        url = data.get('html_url', 'https://github.com/cha-afk/NayferSender/releases')
+        _update_cache.update(version=latest, url=url, checked=now)
+        return jsonify({
+            'current': CURRENT_VERSION,
+            'latest': latest,
+            'update_available': latest != CURRENT_VERSION,
+            'url': url,
+        })
+    except Exception:
+        return jsonify({
+            'current': CURRENT_VERSION,
+            'latest': None,
+            'update_available': False,
+            'url': None,
+        })
 
 
 if __name__ == '__main__':

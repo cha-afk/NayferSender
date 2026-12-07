@@ -345,7 +345,7 @@ def on_off(val):
 
 def show_menu(config, smtps, subjects, recipients, letter_files):
     print('  +----------------------------------------------------+')
-    print('  |              NAYFER SENDER  v2.0                    |')
+    print('  |              NAYFER SENDER  v1.0.0                   |')
     print('  +----------------------------------------------------+')
     print(f'  |  SMTPs: {len(smtps)}  |  Subjects: {len(subjects)}  |  Recipients: {len(recipients)}  |  Letters: {len(letter_files)}')
     print('  +----------------------------------------------------+')
