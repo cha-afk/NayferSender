@@ -36,22 +36,22 @@
 ## Screenshots
 
 <p align="center">
-  <img src="static/banners/dashboard.jpg" alt="Dashboard" width="80%"><br>
+  <img src="static/banners/dashboard.png" alt="Dashboard" width="80%"><br>
   <em>Dashboard with live stats, active campaigns, and SMTP health overview</em>
 </p>
 
 <p align="center">
-  <img src="static/banners/settings.jpg" alt="Settings" width="80%"><br>
+  <img src="static/banners/settings.png" alt="Settings" width="80%"><br>
   <em>Settings page with feature toggles, domain throttling, and encoding options</em>
 </p>
 
 <p align="center">
-  <img src="static/banners/smtp.jpg" alt="SMTP Management" width="80%"><br>
+  <img src="static/banners/smtp.png" alt="SMTP Management" width="80%"><br>
   <em>SMTP server management with health checks and one-click testing</em>
 </p>
 
 <p align="center">
-  <img src="static/banners/campaigns.jpg" alt="Campaigns" width="80%"><br>
+  <img src="static/banners/campaigns.png" alt="Campaigns" width="80%"><br>
   <em>Campaign composer with real-time sending progress and history</em>
 </p>
 
