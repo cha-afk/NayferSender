@@ -1,6 +1,9 @@
 __pycache__/
 *.pyc
 .claude/
+build/
+dist/
+*.spec
 data/
 logs/
 *.log

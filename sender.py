@@ -15,7 +15,10 @@ from email.utils import formatdate, make_msgid
 from datetime import datetime
 from collections import defaultdict
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if getattr(sys, 'frozen', False):
+    BASE_DIR = os.environ.get('NAYFERSENDER_BASE', os.path.dirname(sys.executable))
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 PROGRESS_FILE = os.path.join(BASE_DIR, 'logs', 'progress.json')
 LOCK = threading.Lock()
 STATS = {'sent': 0, 'failed': 0}

@@ -1,4 +1,5 @@
 import os
+import sys
 import json
 import time
 import random
@@ -9,7 +10,10 @@ from flask import Flask, render_template, request, jsonify, Response
 
 CURRENT_VERSION = '1.0.0'
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if getattr(sys, 'frozen', False):
+    BASE_DIR = os.environ.get('NAYFERSENDER_BASE', os.path.dirname(sys.executable))
+else:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 from sender import (
     load_config, save_config, feat, load_smtps, load_letter,
@@ -18,7 +22,12 @@ from sender import (
     DomainThrottler, log_result, replace_placeholders, EMAIL_RE,
 )
 
-app = Flask(__name__)
+if getattr(sys, 'frozen', False):
+    _bundle = sys._MEIPASS
+    app = Flask(__name__, template_folder=os.path.join(_bundle, 'templates'),
+                static_folder=os.path.join(_bundle, 'static'))
+else:
+    app = Flask(__name__)
 
 DATA_DIR = os.path.join(BASE_DIR, 'data')
 LETTER_DIR = os.path.join(BASE_DIR, 'letter')

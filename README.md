@@ -63,6 +63,19 @@ python start.py
 
 That's it. The launcher installs Flask automatically, creates the needed folders, and opens the UI in your browser at `http://127.0.0.1:5000`.
 
+### Option B: Download the .exe (no Python needed)
+
+Grab `NayferSender.exe` from [Releases](https://github.com/cha-afk/NayferSender/releases), drop it in a folder, and double-click. Done.
+
+### Build the .exe yourself
+
+```bash
+pip install pyinstaller
+build.bat
+```
+
+The output is `dist/NayferSender.exe` — a single portable file you can share with anyone.
+
 ---
 
 ## Setup
