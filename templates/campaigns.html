@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Campaigns{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>Campaigns</h2>
+  <p>Create and manage email campaigns</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>New Campaign</h3>
+  </div>
+  <form id="campaign-form">
+    <div class="grid-3">
+      <div class="form-group">
+        <label>Template</label>
+        <select class="form-control" name="template">
+          {% for t in templates %}
+          <option value="{{ t }}">{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Recipient List</label>
+        <select class="form-control" name="recipient_list">
+          {% for r in recipient_lists %}
+          <option value="{{ r }}">{{ r }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>SMTP Selection</label>
+        <select class="form-control" name="smtp_mode">
+          <option value="all">Use All SMTPs</option>
+          {% for s in smtps %}
+          <option value="{{ loop.index0 }}">{{ s.host }} ({{ s.from }})</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="form-group">
+        <label>Delay Between Emails (sec)</label>
+        <input class="form-control" name="delay" type="number" step="0.1" value="{{ config.delayBetweenEmails }}">
+      </div>
+      <div class="form-group">
+        <label>Random Delay (+sec)</label>
+        <input class="form-control" name="delay_random" type="number" step="0.1" value="{{ config.delayRandom }}">
+      </div>
+      <div class="form-group">
+        <label>SMTP Rotation</label>
+        <select class="form-control" name="rotation">
+          <option value="round-robin" {% if config.smtpRotation == 'round-robin' %}selected{% endif %}>Round Robin</option>
+          <option value="random" {% if config.smtpRotation == 'random' %}selected{% endif %}>Random</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button type="submit" class="btn btn-success">Start Campaign</button>
+      <button type="button" class="btn btn-secondary" id="test-send-btn">Send Test Email</button>
+    </div>
+  </form>
+</div>
+
+<!-- Live Campaign Panel -->
+<div class="card" id="live-panel" style="display:none">
+  <div class="card-header">
+    <h3>Live Campaign</h3>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="badge badge-green" id="live-status">Sending</span>
+      <button class="btn btn-danger btn-sm" onclick="stopCampaign()">Stop</button>
+    </div>
+  </div>
+  <div style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;color:var(--text-secondary)">
+      <span id="live-progress">0 / 0</span>
+      <span id="live-stats">Sent: 0 | Failed: 0 | Rate: 0/sec</span>
+    </div>
+    <div class="progress-bar">
+      <div class="fill" id="live-bar" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="log-feed" id="live-log"></div>
+</div>
+
+<!-- Campaign History -->
+<div class="card">
+  <div class="card-header">
+    <h3>Campaign History</h3>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Template</th>
+          <th>Sent</th>
+          <th>Failed</th>
+          <th>Rate</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in history %}
+        <tr>
+          <td>{{ c.date }}</td>
+          <td>{{ c.template }}</td>
+          <td>{{ c.sent }}</td>
+          <td>{{ c.failed }}</td>
+          <td>{{ c.rate }}</td>
+          <td><span class="badge badge-{{ 'green' if c.status == 'completed' else 'red' }}">{{ c.status }}</span></td>
+        </tr>
+        {% endfor %}
+        {% if not history %}
+        <tr><td colspan="6" style="text-align:center;color:var(--text-muted)">No campaigns yet</td></tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+let evtSource = null;
+
+document.getElementById('campaign-form').onsubmit = function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  fetch('/api/campaign/start', {method:'POST', body:fd}).then(r => r.json()).then(d => {
+    if (d.ok) {
+      document.getElementById('live-panel').style.display = 'block';
+      document.getElementById('live-log').innerHTML = '';
+      startSSE();
+    } else {
+      alert(d.error);
+    }
+  });
+};
+
+document.getElementById('test-send-btn').onclick = function() {
+  const email = prompt('Send test email to:');
+  if (!email) return;
+  const fd = new FormData(document.getElementById('campaign-form'));
+  fd.set('test_email', email);
+  fetch('/api/campaign/test', {method:'POST', body:fd}).then(r => r.json()).then(d => {
+    alert(d.ok ? 'Test email sent!' : 'Failed: ' + d.error);
+  });
+};
+
+function startSSE() {
+  evtSource = new EventSource('/api/campaign/progress');
+  evtSource.onmessage = function(e) {
+    const d = JSON.parse(e.data);
+    const total = d.total || 1;
+    const pct = ((d.sent + d.failed) / total * 100).toFixed(1);
+    document.getElementById('live-progress').textContent = (d.sent + d.failed) + ' / ' + total;
+    document.getElementById('live-stats').textContent = 'Sent: ' + d.sent + ' | Failed: ' + d.failed + ' | Rate: ' + d.rate.toFixed(1) + '/sec';
+    document.getElementById('live-bar').style.width = pct + '%';
+
+    if (d.log) {
+      const log = document.getElementById('live-log');
+      const cls = d.log.includes('SENT') ? 'log-sent' : d.log.includes('FAIL') ? 'log-fail' : 'log-info';
+      log.innerHTML += '<div class="' + cls + '">' + d.log + '</div>';
+      log.scrollTop = log.scrollHeight;
+    }
+
+    if (d.done) {
+      evtSource.close();
+      document.getElementById('live-status').textContent = 'Completed';
+      document.getElementById('live-status').className = 'badge badge-blue';
+    }
+  };
+}
+
+function stopCampaign() {
+  fetch('/api/campaign/stop', {method:'POST'}).then(r => r.json()).then(d => {
+    if (evtSource) evtSource.close();
+    document.getElementById('live-status').textContent = 'Stopped';
+    document.getElementById('live-status').className = 'badge badge-red';
+  });
+}
+</script>
+{% endblock %}

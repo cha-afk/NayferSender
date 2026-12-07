@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NayferSender - {% block title %}Dashboard{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=4">
+</head>
+<body>
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <img src="/static/img/logo.webp" alt="NayferSender">
+      <div class="logo-text">
+        <h1>NayferSender</h1>
+        <span>Email Marketing Tool</span>
+      </div>
+    </div>
+    <ul class="nav-links">
+      <li><a href="/" class="{% if page == 'dashboard' %}active{% endif %}"><span class="icon">&#9632;</span> Dashboard</a></li>
+      <li><a href="/smtp" class="{% if page == 'smtp' %}active{% endif %}"><span class="icon">&#9881;</span> SMTP Servers</a></li>
+      <li><a href="/campaigns" class="{% if page == 'campaigns' %}active{% endif %}"><span class="icon">&#9993;</span> Campaigns</a></li>
+      <li><a href="/templates" class="{% if page == 'templates' %}active{% endif %}"><span class="icon">&#9998;</span> Templates</a></li>
+      <li><a href="/recipients" class="{% if page == 'recipients' %}active{% endif %}"><span class="icon">&#9782;</span> Recipients</a></li>
+      <li><a href="/settings" class="{% if page == 'settings' %}active{% endif %}"><span class="icon">&#9881;</span> Settings</a></li>
+      <li><a href="/logs" class="{% if page == 'logs' %}active{% endif %}"><span class="icon">&#9776;</span> Logs</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      NayferSender v2.0<br>Open Source
+    </div>
+  </nav>
+
+  <main class="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

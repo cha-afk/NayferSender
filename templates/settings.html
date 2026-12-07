@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>Settings</h2>
+  <p>Configure your sending preferences</p>
+</div>
+
+<form id="settings-form">
+  <!-- General Settings -->
+  <div class="card">
+    <div class="card-header"><h3>General</h3></div>
+    <div class="grid-3">
+      <div class="form-group">
+        <label>From Name</label>
+        <input class="form-control" name="fromName" value="{{ config.fromName }}">
+      </div>
+      <div class="form-group">
+        <label>Delay Between Emails (sec)</label>
+        <input class="form-control" name="delayBetweenEmails" type="number" step="0.1" value="{{ config.delayBetweenEmails }}">
+      </div>
+      <div class="form-group">
+        <label>Random Delay (+sec)</label>
+        <input class="form-control" name="delayRandom" type="number" step="0.1" value="{{ config.delayRandom }}">
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="form-group">
+        <label>SMTP Rotation</label>
+        <select class="form-control" name="smtpRotation">
+          <option value="round-robin" {% if config.smtpRotation == 'round-robin' %}selected{% endif %}>Round Robin</option>
+          <option value="random" {% if config.smtpRotation == 'random' %}selected{% endif %}>Random</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Shuffle Recipients</label>
+        <label class="toggle">
+          <input type="checkbox" name="shuffleRecipients" {% if config.shuffleRecipients %}checked{% endif %}>
+          <span class="slider"></span>
+          <span>Shuffle order</span>
+        </label>
+      </div>
+      <div class="form-group">
+        <label>Test Mode</label>
+        <label class="toggle">
+          <input type="checkbox" name="testMode" {% if config.testMode %}checked{% endif %}>
+          <span class="slider"></span>
+          <span>Dry run</span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feature Toggles -->
+  <div class="card">
+    <div class="card-header"><h3>Features</h3></div>
+    <div class="feature-grid">
+      <div class="form-group">
+        <label class="toggle">
+          <input type="checkbox" name="spintax" {% if config.spintax.enabled %}checked{% endif %}>
+          <span class="slider"></span>
+          <span>Spintax Processing</span>
+        </label>
+        <p style="color:var(--text-muted);font-size:12px;margin-top:6px">Process {option1|option2} syntax in templates</p>
+      </div>
+      <div class="form-group">
+        <label class="toggle">
+          <input type="checkbox" name="resume" {% if config.resume.enabled %}checked{% endif %}>
+          <span class="slider"></span>
+          <span>Resume Support</span>
+        </label>
+        <p style="color:var(--text-muted);font-size:12px;margin-top:6px">Track progress and resume interrupted campaigns</p>
+      </div>
+      <div class="form-group">
+        <label class="toggle">
+          <input type="checkbox" name="smtpHealthCheck" {% if config.smtpHealthCheck.enabled %}checked{% endif %}>
+          <span class="slider"></span>
+          <span>SMTP Health Check</span>
+        </label>
+        <p style="color:var(--text-muted);font-size:12px;margin-top:6px">Test SMTP connections before sending</p>
+      </div>
+      <div class="form-group">
+        <label class="toggle">
+          <input type="checkbox" name="emailValidation" {% if config.emailValidation.enabled %}checked{% endif %}>
+          <span class="slider"></span>
+          <span>Email Validation</span>
+        </label>
+        <p style="color:var(--text-muted);font-size:12px;margin-top:6px">Validate recipient emails before sending</p>
+      </div>
+      <div class="form-group">
+        <label class="toggle">
+          <input type="checkbox" name="encodingRotation" {% if config.encodingRotation.enabled %}checked{% endif %}>
+          <span class="slider"></span>
+          <span>Encoding Rotation</span>
+        </label>
+        <p style="color:var(--text-muted);font-size:12px;margin-top:6px">Rotate between base64 and quoted-printable</p>
+      </div>
+      <div class="form-group">
+        <label class="toggle">
+          <input type="checkbox" name="attachments_enabled" {% if config.attachments.enabled %}checked{% endif %}>
+          <span class="slider"></span>
+          <span>Attachments</span>
+        </label>
+        <p style="color:var(--text-muted);font-size:12px;margin-top:6px">Attach files from a folder</p>
+        <input class="form-control" name="attachments_folder" value="{{ config.attachments.folder }}" placeholder="Folder name" style="margin-top:8px">
+      </div>
+    </div>
+  </div>
+
+  <!-- Domain Throttle -->
+  <div class="card">
+    <div class="card-header"><h3>Domain Throttle</h3></div>
+    <div class="form-group">
+      <label class="toggle">
+        <input type="checkbox" name="domainThrottle" {% if config.domainThrottle.enabled %}checked{% endif %}>
+        <span class="slider"></span>
+        <span>Enable Domain Throttling</span>
+      </label>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Max Emails Per Domain</label>
+        <input class="form-control" name="domainThrottle_max" type="number" value="{{ config.domainThrottle.maxPerDomain }}">
+      </div>
+      <div class="form-group">
+        <label>Per Minutes</label>
+        <input class="form-control" name="domainThrottle_minutes" type="number" value="{{ config.domainThrottle.perMinutes }}">
+      </div>
+    </div>
+  </div>
+
+  <!-- From Name Rotation -->
+  <div class="card">
+    <div class="card-header"><h3>From Name Rotation</h3></div>
+    <div class="form-group">
+      <label class="toggle">
+        <input type="checkbox" name="fromNameRotation" {% if config.fromNameRotation.enabled %}checked{% endif %}>
+        <span class="slider"></span>
+        <span>Enable From Name Rotation</span>
+      </label>
+    </div>
+    <div class="form-group">
+      <label>Names (comma-separated)</label>
+      <input class="form-control" name="fromNameRotation_names" value="{{ config.fromNameRotation.names | join(', ') }}">
+    </div>
+  </div>
+
+  <!-- Reply-To -->
+  <div class="card">
+    <div class="card-header"><h3>Reply-To</h3></div>
+    <div class="form-group">
+      <label class="toggle">
+        <input type="checkbox" name="replyTo" {% if config.replyTo.enabled %}checked{% endif %}>
+        <span class="slider"></span>
+        <span>Enable Reply-To Header (uses the sending SMTP's from email automatically)</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- Multi-Thread -->
+  <div class="card">
+    <div class="card-header"><h3>Multi-Thread</h3></div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="toggle">
+          <input type="checkbox" name="multiThread" {% if config.multiThread.enabled %}checked{% endif %}>
+          <span class="slider"></span>
+          <span>Enable Multi-Threading</span>
+        </label>
+      </div>
+      <div class="form-group">
+        <label>Number of Threads</label>
+        <input class="form-control" name="multiThread_threads" type="number" min="1" max="50" value="{{ config.multiThread.threads }}">
+      </div>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-success" style="margin-top:8px">Save All Settings</button>
+</form>
+
+<script>
+document.getElementById('settings-form').onsubmit = function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  fetch('/api/settings', {method:'POST', body:fd}).then(r => r.json()).then(d => {
+    alert(d.ok ? 'Settings saved!' : 'Error: ' + d.error);
+  });
+};
+</script>
+{% endblock %}

@@ -1,0 +1,2 @@
+# Format: host|port|user|pass|from_email
+smtp.example.com|587|user@example.com|yourpassword|user@example.com

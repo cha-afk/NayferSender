@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>Dashboard</h2>
+  <p>Overview of your email sending activity</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card purple">
+    <div class="stat-label">Total Sent</div>
+    <div class="stat-value" id="stat-sent">{{ stats.total_sent }}</div>
+    <div class="stat-sub">All time</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">Success Rate</div>
+    <div class="stat-value" id="stat-rate">{{ stats.success_rate }}%</div>
+    <div class="stat-sub">Delivered</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-label">Failed</div>
+    <div class="stat-value" id="stat-failed">{{ stats.total_failed }}</div>
+    <div class="stat-sub">Bounced / Error</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-label">Active SMTPs</div>
+    <div class="stat-value">{{ stats.smtp_count }}</div>
+    <div class="stat-sub">Configured</div>
+  </div>
+  <div class="stat-card yellow">
+    <div class="stat-label">Recipients</div>
+    <div class="stat-value">{{ stats.recipient_count }}</div>
+    <div class="stat-sub">In lists</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h3>Active Campaign</h3>
+      <span class="badge badge-{% if campaign_status == 'sending' %}green{% elif campaign_status == 'paused' %}yellow{% else %}purple{% endif %}">{{ campaign_status or 'idle' }}</span>
+    </div>
+    {% if campaign_status == 'sending' %}
+    <div style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px;color:var(--text-secondary)">
+        <span id="camp-progress-text">0 / 0</span>
+        <span id="camp-rate">0 emails/sec</span>
+      </div>
+      <div class="progress-bar">
+        <div class="fill" id="camp-progress-bar" style="width:0%"></div>
+      </div>
+    </div>
+    <button class="btn btn-danger btn-sm" onclick="stopCampaign()">Stop Campaign</button>
+    {% else %}
+    <p style="color:var(--text-muted);font-size:14px">No active campaign. <a href="/campaigns" style="color:var(--accent)">Start one</a></p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Recent Activity</h3>
+    </div>
+    <div class="log-feed" id="recent-log" style="max-height:200px">
+      {% for log in recent_logs %}
+      <div class="log-{{ 'sent' if 'SENT' in log else 'fail' }}">{{ log }}</div>
+      {% endfor %}
+      {% if not recent_logs %}
+      <div class="log-info">No recent activity</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>SMTP Health</h3>
+    <button class="btn btn-secondary btn-sm" onclick="testAllSmtps()">Test All</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Host</th>
+          <th>Port</th>
+          <th>From</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="smtp-health-table">
+        {% for s in smtps %}
+        <tr>
+          <td>{{ s.host }}</td>
+          <td>{{ s.port }}</td>
+          <td>{{ s.from }}</td>
+          <td><span class="badge badge-purple" id="smtp-status-{{ loop.index0 }}">Unknown</span></td>
+          <td><button class="btn btn-secondary btn-sm" onclick="testSmtp({{ loop.index0 }})">Test</button></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+function testSmtp(idx) {
+  const badge = document.getElementById('smtp-status-' + idx);
+  badge.className = 'badge badge-yellow';
+  badge.textContent = 'Testing...';
+  fetch('/api/smtp/test/' + idx).then(r => r.json()).then(d => {
+    badge.className = 'badge badge-' + (d.ok ? 'green' : 'red');
+    badge.textContent = d.ok ? 'Connected' : 'Failed';
+  });
+}
+
+function testAllSmtps() {
+  const badges = document.querySelectorAll('[id^="smtp-status-"]');
+  badges.forEach((b, i) => testSmtp(i));
+}
+
+function stopCampaign() {
+  fetch('/api/campaign/stop', {method:'POST'}).then(r => r.json()).then(d => {
+    if (d.ok) location.reload();
+  });
+}
+
+{% if campaign_status == 'sending' %}
+const evtSource = new EventSource('/api/campaign/progress');
+evtSource.onmessage = function(e) {
+  const d = JSON.parse(e.data);
+  document.getElementById('camp-progress-text').textContent = d.sent + ' / ' + d.total;
+  document.getElementById('camp-rate').textContent = d.rate.toFixed(1) + ' emails/sec';
+  const pct = d.total > 0 ? (d.sent / d.total * 100) : 0;
+  document.getElementById('camp-progress-bar').style.width = pct + '%';
+  if (d.done) { evtSource.close(); location.reload(); }
+};
+{% endif %}
+</script>
+{% endblock %}

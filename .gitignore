@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.claude/
+data/
+logs/
+*.log
+test/
+letter/
+smtps.txt
+recipients.txt
+subjects.txt
+benchmark.py
+static/banners/ai-bg-*.png
+static/banners/banner-*.jpg

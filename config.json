@@ -1,0 +1,50 @@
+{
+  "fromName": "Test",
+  "delayBetweenEmails": 5.0,
+  "delayRandom": 3.0,
+  "smtpRotation": "round-robin",
+  "shuffleRecipients": false,
+  "testMode": false,
+  "testEmail": "",
+  "spintax": {
+    "enabled": true
+  },
+  "resume": {
+    "enabled": true
+  },
+  "smtpHealthCheck": {
+    "enabled": true
+  },
+  "emailValidation": {
+    "enabled": true
+  },
+  "domainThrottle": {
+    "enabled": false,
+    "maxPerDomain": 50,
+    "perMinutes": 60
+  },
+  "encodingRotation": {
+    "enabled": true
+  },
+  "fromNameRotation": {
+    "enabled": false,
+    "names": [
+      "Newsletter",
+      "Updates",
+      "Info",
+      "Notify"
+    ]
+  },
+  "replyTo": {
+    "enabled": true,
+    "email": ""
+  },
+  "attachments": {
+    "enabled": false,
+    "folder": "test"
+  },
+  "multiThread": {
+    "enabled": true,
+    "threads": 1
+  }
+}

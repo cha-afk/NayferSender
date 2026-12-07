@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}Recipients{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>Recipients</h2>
+  <p>Manage your email recipient lists</p>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h3>Recipient Lists</h3>
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById('new-modal').classList.add('active')">+ New List</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Count</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in lists %}
+          <tr>
+            <td><a href="#" onclick="loadList('{{ r.name }}');return false" style="color:var(--accent)">{{ r.name }}</a></td>
+            <td>{{ r.count }} emails</td>
+            <td>
+              <button class="btn btn-secondary btn-sm" onclick="loadList('{{ r.name }}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteList('{{ r.name }}')">Delete</button>
+            </td>
+          </tr>
+          {% endfor %}
+          {% if not lists %}
+          <tr><td colspan="3" style="text-align:center;color:var(--text-muted)">No lists yet</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Quick Stats</h3>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div style="color:var(--text-muted);font-size:12px;text-transform:uppercase;margin-bottom:4px">Total Recipients</div>
+        <div style="font-size:24px;font-weight:700">{{ total }}</div>
+      </div>
+      <div>
+        <div style="color:var(--text-muted);font-size:12px;text-transform:uppercase;margin-bottom:4px">Unique Domains</div>
+        <div style="font-size:24px;font-weight:700">{{ domains }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" id="editor-card" style="display:none">
+  <div class="card-header">
+    <h3 id="editor-title">Editing: —</h3>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-secondary btn-sm" onclick="validateEmails()">Validate</button>
+      <button class="btn btn-secondary btn-sm" onclick="deduplicate()">Remove Duplicates</button>
+      <button class="btn btn-primary btn-sm" onclick="saveList()">Save</button>
+    </div>
+  </div>
+  <div class="form-group">
+    <label>One email per line</label>
+    <textarea class="form-control" id="list-editor" rows="15"></textarea>
+  </div>
+  <div id="validation-results" style="display:none;margin-top:12px"></div>
+</div>
+
+<!-- New List Modal -->
+<div class="modal-overlay" id="new-modal">
+  <div class="modal">
+    <h3>New Recipient List</h3>
+    <form id="new-list-form">
+      <div class="form-group">
+        <label>List name (e.g. customers.txt)</label>
+        <input class="form-control" name="name" placeholder="list.txt" required>
+      </div>
+      <div class="form-group">
+        <label>Emails (one per line, or paste CSV)</label>
+        <textarea class="form-control" name="emails" rows="6" placeholder="user@example.com"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('new-modal').classList.remove('active')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let currentList = null;
+
+function loadList(name) {
+  fetch('/api/recipients/' + encodeURIComponent(name)).then(r => r.json()).then(d => {
+    if (d.ok) {
+      currentList = name;
+      document.getElementById('editor-title').textContent = 'Editing: ' + name;
+      document.getElementById('list-editor').value = d.emails.join('\n');
+      document.getElementById('editor-card').style.display = 'block';
+      document.getElementById('validation-results').style.display = 'none';
+    }
+  });
+}
+
+function saveList() {
+  if (!currentList) return;
+  const fd = new FormData();
+  fd.set('emails', document.getElementById('list-editor').value);
+  fetch('/api/recipients/' + encodeURIComponent(currentList), {method:'POST', body:fd}).then(r => r.json()).then(d => {
+    alert(d.ok ? 'Saved! ' + d.count + ' emails.' : 'Error: ' + d.error);
+  });
+}
+
+function deleteList(name) {
+  if (!confirm('Delete ' + name + '?')) return;
+  fetch('/api/recipients/' + encodeURIComponent(name) + '/delete', {method:'POST'}).then(r => r.json()).then(d => {
+    if (d.ok) location.reload();
+  });
+}
+
+function validateEmails() {
+  const lines = document.getElementById('list-editor').value.split('\n').map(l => l.trim()).filter(Boolean);
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const invalid = lines.filter(e => !re.test(e));
+  const vr = document.getElementById('validation-results');
+  vr.style.display = 'block';
+  if (invalid.length === 0) {
+    vr.innerHTML = '<span style="color:var(--accent-green)">All ' + lines.length + ' emails are valid.</span>';
+  } else {
+    vr.innerHTML = '<span style="color:var(--accent-red)">' + invalid.length + ' invalid email(s):</span><br>' + invalid.map(e => '<code style="color:var(--accent-red)">' + e + '</code>').join('<br>');
+  }
+}
+
+function deduplicate() {
+  const ta = document.getElementById('list-editor');
+  const lines = ta.value.split('\n').map(l => l.trim().toLowerCase()).filter(Boolean);
+  const unique = [...new Set(lines)];
+  ta.value = unique.join('\n');
+  alert('Removed ' + (lines.length - unique.length) + ' duplicates. ' + unique.length + ' unique emails remain.');
+}
+
+document.getElementById('new-list-form').onsubmit = function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  fetch('/api/recipients/new', {method:'POST', body:fd}).then(r => r.json()).then(d => {
+    if (d.ok) location.reload();
+    else alert(d.error);
+  });
+};
+</script>
+{% endblock %}

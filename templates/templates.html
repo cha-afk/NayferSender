@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Templates{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>Templates</h2>
+  <p>Manage your HTML email templates</p>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h3>Template Files</h3>
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById('new-modal').classList.add('active')">+ New Template</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Size</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in templates %}
+          <tr>
+            <td><a href="#" onclick="loadTemplate('{{ t.name }}');return false" style="color:var(--accent)">{{ t.name }}</a></td>
+            <td style="color:var(--text-muted)">{{ t.size }}</td>
+            <td>
+              <button class="btn btn-secondary btn-sm" onclick="loadTemplate('{{ t.name }}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteTemplate('{{ t.name }}')">Delete</button>
+            </td>
+          </tr>
+          {% endfor %}
+          {% if not templates %}
+          <tr><td colspan="3" style="text-align:center;color:var(--text-muted)">No templates yet</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3>Subjects</h3>
+    </div>
+    <form id="subjects-form">
+      <div class="form-group">
+        <label>One subject per line. Placeholders: {to} {date} {time} {random} {uniqid}</label>
+        <textarea class="form-control" name="subjects" rows="6">{{ subjects }}</textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-sm">Save Subjects</button>
+    </form>
+  </div>
+</div>
+
+<div class="card" id="editor-card" style="display:none">
+  <div class="card-header">
+    <h3 id="editor-title">Editing: —</h3>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-secondary btn-sm" onclick="togglePreview()">Preview</button>
+      <button class="btn btn-primary btn-sm" onclick="saveTemplate()">Save</button>
+    </div>
+  </div>
+  <div class="form-group">
+    <textarea class="form-control" id="template-editor" rows="18" style="font-family:'Consolas','Monaco',monospace;font-size:13px"></textarea>
+  </div>
+  <div id="preview-frame" style="display:none;background:#fff;border-radius:8px;padding:20px;min-height:200px"></div>
+</div>
+
+<!-- New Template Modal -->
+<div class="modal-overlay" id="new-modal">
+  <div class="modal">
+    <h3>New Template</h3>
+    <form id="new-template-form">
+      <div class="form-group">
+        <label>Filename (e.g. promo.html)</label>
+        <input class="form-control" name="filename" placeholder="template.html" required>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('new-modal').classList.remove('active')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+let currentFile = null;
+
+function loadTemplate(name) {
+  fetch('/api/template/' + encodeURIComponent(name)).then(r => r.json()).then(d => {
+    if (d.ok) {
+      currentFile = name;
+      document.getElementById('editor-title').textContent = 'Editing: ' + name;
+      document.getElementById('template-editor').value = d.content;
+      document.getElementById('editor-card').style.display = 'block';
+      document.getElementById('preview-frame').style.display = 'none';
+    }
+  });
+}
+
+function saveTemplate() {
+  if (!currentFile) return;
+  const fd = new FormData();
+  fd.set('content', document.getElementById('template-editor').value);
+  fetch('/api/template/' + encodeURIComponent(currentFile), {method:'POST', body:fd}).then(r => r.json()).then(d => {
+    alert(d.ok ? 'Saved!' : 'Error: ' + d.error);
+  });
+}
+
+function deleteTemplate(name) {
+  if (!confirm('Delete ' + name + '?')) return;
+  fetch('/api/template/' + encodeURIComponent(name) + '/delete', {method:'POST'}).then(r => r.json()).then(d => {
+    if (d.ok) location.reload();
+  });
+}
+
+function togglePreview() {
+  const pf = document.getElementById('preview-frame');
+  if (pf.style.display === 'none') {
+    pf.style.display = 'block';
+    pf.innerHTML = '<iframe srcdoc="' + document.getElementById('template-editor').value.replace(/"/g,'&quot;') + '" style="width:100%;min-height:400px;border:none;border-radius:8px"></iframe>';
+  } else {
+    pf.style.display = 'none';
+  }
+}
+
+document.getElementById('new-template-form').onsubmit = function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  fetch('/api/template/new', {method:'POST', body:fd}).then(r => r.json()).then(d => {
+    if (d.ok) location.reload();
+    else alert(d.error);
+  });
+};
+
+document.getElementById('subjects-form').onsubmit = function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  fetch('/api/subjects', {method:'POST', body:fd}).then(r => r.json()).then(d => {
+    alert(d.ok ? 'Subjects saved!' : 'Error: ' + d.error);
+  });
+};
+</script>
+{% endblock %}

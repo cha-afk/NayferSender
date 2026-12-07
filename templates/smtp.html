@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}SMTP Servers{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>SMTP Servers</h2>
+  <p>Manage your SMTP connections</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>SMTP List</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-success btn-sm" id="test-all-btn" onclick="testAll()">Test All</button>
+      <button class="btn btn-danger btn-sm" id="delete-dead-btn" style="display:none" onclick="deleteDead()">Delete Dead SMTPs</button>
+      <button class="btn btn-secondary btn-sm" onclick="document.getElementById('import-modal').classList.add('active')">Import</button>
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById('add-modal').classList.add('active')">+ Add SMTP</button>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Host</th>
+          <th>Port</th>
+          <th>Username</th>
+          <th>From Email</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="smtp-table">
+        {% for s in smtps %}
+        <tr id="smtp-row-{{ loop.index0 }}">
+          <td>{{ s.host }}</td>
+          <td>{{ s.port }}</td>
+          <td>{{ s.user }}</td>
+          <td>{{ s.from }}</td>
+          <td><span class="badge badge-purple" id="st-{{ loop.index0 }}">Unknown</span></td>
+          <td>
+            <button class="btn btn-secondary btn-sm" onclick="testOne({{ loop.index0 }})">Test</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteSmtp({{ loop.index0 }})">Delete</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Add SMTP Modal -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <h3>Add SMTP Server</h3>
+    <form id="add-smtp-form">
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Host</label>
+          <input class="form-control" name="host" placeholder="smtp.example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Port</label>
+          <input class="form-control" name="port" type="number" placeholder="587" value="587" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input class="form-control" name="user" placeholder="user@example.com" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input class="form-control" name="pass" type="password" required>
+      </div>
+      <div class="form-group">
+        <label>From Email (optional, defaults to username)</label>
+        <input class="form-control" name="from_email" placeholder="sender@example.com">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('add-modal').classList.remove('active')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add SMTP</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal-overlay" id="import-modal">
+  <div class="modal">
+    <h3>Import SMTPs</h3>
+    <form id="import-form">
+      <div class="form-group">
+        <label>Paste SMTP list (one per line, auto-detects format)</label>
+        <textarea class="form-control" name="bulk" rows="8" placeholder="host|port|user|pass|from_email&#10;from_email|host|port|user|pass&#10;host|port|user|pass"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('import-modal').classList.remove('active')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Import</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const smtpKeys = [
+  {% for s in smtps %}"{{ s.host }}|{{ s.port }}|{{ s.user }}"{% if not loop.last %},{% endif %}{% endfor %}
+];
+
+function setStatus(i, ok, text) {
+  const b = document.getElementById('st-' + i);
+  if (ok === null) { b.className = 'badge badge-yellow'; b.textContent = text || 'Testing...'; }
+  else if (ok) { b.className = 'badge badge-green'; b.textContent = text || 'Connected'; }
+  else { b.className = 'badge badge-red'; b.textContent = text || 'Failed'; }
+}
+
+function testOne(i) {
+  setStatus(i, null, 'Testing...');
+  fetch('/api/smtp/test/' + i).then(r => r.json()).then(d => {
+    setStatus(i, d.ok, d.ok ? 'Connected' : d.error || 'Failed');
+    checkShowDeleteDead();
+  });
+}
+
+let testing = false;
+function testAll() {
+  if (testing) return;
+  testing = true;
+  const btn = document.getElementById('test-all-btn');
+  const total = smtpKeys.length;
+  let done = 0;
+  btn.textContent = '0/' + total;
+  btn.disabled = true;
+  for (let i = 0; i < total; i++) setStatus(i, null, 'Testing...');
+  for (let i = 0; i < total; i++) {
+    fetch('/api/smtp/test/' + i).then(r => r.json()).then(d => {
+      setStatus(i, d.ok, d.ok ? 'Connected' : d.error || 'Failed');
+    }).catch(() => {
+      setStatus(i, false, 'Error');
+    }).finally(() => {
+      done++;
+      btn.textContent = done + '/' + total;
+      if (done === total) {
+        btn.textContent = 'Test All';
+        btn.disabled = false;
+        testing = false;
+        checkShowDeleteDead();
+      }
+    });
+  }
+}
+
+function checkShowDeleteDead() {
+  const dead = document.querySelectorAll('.badge.badge-red');
+  document.getElementById('delete-dead-btn').style.display = dead.length > 0 ? '' : 'none';
+}
+
+function deleteDead() {
+  const dead = document.querySelectorAll('.badge.badge-red').length;
+  if (!confirm('Delete ' + dead + ' failed SMTP(s)?')) return;
+  fetch('/api/smtp/delete-dead', {method:'POST'}).then(r => r.json()).then(d => {
+    if (d.ok) location.reload();
+  });
+}
+
+function deleteSmtp(i) {
+  if (!confirm('Delete this SMTP?')) return;
+  fetch('/api/smtp/delete/' + i, {method:'POST'}).then(r => r.json()).then(d => {
+    if (d.ok) location.reload();
+  });
+}
+
+document.getElementById('add-smtp-form').onsubmit = function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  fetch('/api/smtp/add', {method:'POST', body:fd}).then(r => r.json()).then(d => {
+    if (d.ok) location.reload();
+    else alert(d.error);
+  });
+};
+
+document.getElementById('import-form').onsubmit = function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  fetch('/api/smtp/import', {method:'POST', body:fd}).then(r => r.json()).then(d => {
+    if (d.ok) {
+      let msg = 'Added ' + d.added + ' SMTP(s)';
+      if (d.skipped) msg += ', skipped ' + d.skipped + ' invalid line(s)';
+      alert(msg);
+      location.reload();
+    } else alert(d.error);
+  });
+};
+
+fetch('/api/smtp/statuses').then(r => r.json()).then(statuses => {
+  smtpKeys.forEach((key, i) => {
+    const st = statuses[key];
+    if (st) setStatus(i, st.ok, st.ok ? 'Connected' : st.msg || 'Failed');
+  });
+  checkShowDeleteDead();
+});
+</script>
+{% endblock %}

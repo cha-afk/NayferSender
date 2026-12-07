@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Logs{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h2>Logs</h2>
+  <p>View your sending activity logs</p>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3>Send Log</h3>
+    <div style="display:flex;gap:10px;align-items:center">
+      <select class="form-control" id="filter-select" style="width:auto" onchange="loadLogs()">
+        <option value="all">All</option>
+        <option value="sent">Sent Only</option>
+        <option value="fail">Failed Only</option>
+      </select>
+      <select class="form-control" id="date-select" style="width:auto" onchange="loadLogs()">
+        {% for d in dates %}
+        <option value="{{ d }}" {% if loop.first %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+        {% if not dates %}
+        <option value="">No logs yet</option>
+        {% endif %}
+      </select>
+      <button class="btn btn-secondary btn-sm" onclick="loadLogs()">Refresh</button>
+    </div>
+  </div>
+  <div class="log-feed" id="log-content" style="max-height:600px">
+    {% for line in lines %}
+    <div class="log-{{ 'sent' if 'SENT' in line else ('fail' if 'FAIL' in line else 'info') }}">{{ line }}</div>
+    {% endfor %}
+    {% if not lines %}
+    <div class="log-info">No log entries</div>
+    {% endif %}
+  </div>
+  <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+    <span style="color:var(--text-muted);font-size:13px" id="log-count">{{ lines | length }} entries</span>
+    <button class="btn btn-danger btn-sm" onclick="clearLogs()">Clear Logs</button>
+  </div>
+</div>
+
+<script>
+function loadLogs() {
+  const filter = document.getElementById('filter-select').value;
+  const date = document.getElementById('date-select').value;
+  if (!date) return;
+  fetch('/api/logs?date=' + date + '&filter=' + filter).then(r => r.json()).then(d => {
+    const el = document.getElementById('log-content');
+    if (d.lines.length === 0) {
+      el.innerHTML = '<div class="log-info">No matching entries</div>';
+    } else {
+      el.innerHTML = d.lines.map(l => {
+        const cls = l.includes('SENT') ? 'log-sent' : (l.includes('FAIL') ? 'log-fail' : 'log-info');
+        return '<div class="' + cls + '">' + l.replace(/</g, '&lt;') + '</div>';
+      }).join('');
+    }
+    document.getElementById('log-count').textContent = d.lines.length + ' entries';
+    el.scrollTop = el.scrollHeight;
+  });
+}
+
+function clearLogs() {
+  if (!confirm('Clear all logs?')) return;
+  fetch('/api/logs/clear', {method:'POST'}).then(r => r.json()).then(d => {
+    if (d.ok) location.reload();
+  });
+}
+</script>
+{% endblock %}
