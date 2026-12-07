@@ -26,9 +26,39 @@ STATS = {'sent': 0, 'failed': 0}
 
 # ─── Config ───
 
+DEFAULT_CONFIG = {
+    "fromName": "Newsletter",
+    "delayBetweenEmails": 5.0,
+    "delayRandom": 3.0,
+    "smtpRotation": "round-robin",
+    "shuffleRecipients": False,
+    "testMode": False,
+    "testEmail": "",
+    "spintax": {"enabled": True},
+    "resume": {"enabled": True},
+    "smtpHealthCheck": {"enabled": True},
+    "emailValidation": {"enabled": True},
+    "domainThrottle": {"enabled": False, "maxPerDomain": 50, "perMinutes": 60},
+    "encodingRotation": {"enabled": True},
+    "fromNameRotation": {"enabled": False, "names": ["Newsletter", "Updates", "Info"]},
+    "replyTo": {"enabled": False, "email": ""},
+    "attachments": {"enabled": False, "folder": ""},
+    "multiThread": {"enabled": False, "threads": 1},
+}
+
 def load_config():
-    with open(os.path.join(BASE_DIR, 'config.json'), 'r', encoding='utf-8') as f:
-        return json.load(f)
+    path = os.path.join(BASE_DIR, 'config.json')
+    if not os.path.exists(path):
+        save_config(DEFAULT_CONFIG)
+        return dict(DEFAULT_CONFIG)
+    with open(path, 'r', encoding='utf-8') as f:
+        saved = json.load(f)
+    merged = dict(DEFAULT_CONFIG)
+    merged.update(saved)
+    for key, val in DEFAULT_CONFIG.items():
+        if isinstance(val, dict) and key not in saved:
+            merged[key] = dict(val)
+    return merged
 
 
 def save_config(config):
