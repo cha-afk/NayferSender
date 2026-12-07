@@ -22,6 +22,8 @@
 - **Real-time Campaign Tracking** - Live progress bar, success/fail counts, and streaming log feed
 - **10/10 Spam Score** - Encoding rotation, spintax, and proper headers out of the box
 - **Spintax Support** - `{Hello|Hi|Hey}` syntax for natural variation in every email
+- **Multiple Templates per Campaign** - Drop multiple letters in the `letter/` folder for automatic A/B rotation
+- **Bulk SMTP Import** - Paste or import SMTP lists in any common format, auto-detected
 - **Domain Throttling** - Rate-limit sends per domain to stay under provider limits
 - **Campaign Resume** - Pick up exactly where you left off if a send is interrupted
 - **Email Validation** - Filter out invalid addresses before sending
@@ -29,6 +31,7 @@
 - **Template Management** - Save and reuse HTML email templates
 - **From Name Rotation** - Rotate sender display names across emails
 - **Attachment Support** - Attach files from a folder to outgoing emails
+- **Local Credential Storage** - SMTP credentials stay on your machine, never sent anywhere
 - **Full Web UI** - Clean dark-themed dashboard, no terminal required
 
 ---
