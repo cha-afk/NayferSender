@@ -4,6 +4,7 @@ echo.
 
 python -m PyInstaller --noconfirm --onefile --console ^
     --name NayferSender ^
+    --icon static\img\logo.ico ^
     --add-data "templates;templates" ^
     --add-data "static\css;static\css" ^
     --add-data "static\js;static\js" ^
