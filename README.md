@@ -76,6 +76,10 @@ build.bat
 
 The output is `dist/NayferSender.exe` — a single portable file you can share with anyone.
 
+> **Antivirus Warning:** Windows Defender and some antivirus software may flag `NayferSender.exe` as malicious. This is a **false positive** caused by PyInstaller — the tool used to bundle Python apps into .exe files. Because malware authors also use PyInstaller, antivirus engines flag the PyInstaller bootloader itself, not our code. The source code is fully open — read it yourself. If you don't trust the .exe, run from source with `python start.py` instead.
+>
+> [View the VirusTotal scan](https://www.virustotal.com/gui/file/b42c125bbc7879f25c5d2886f7387bf7e3f9a2d8bb257c27940c7c37c50d5345?nocache=1)
+
 ---
 
 ## Setup
