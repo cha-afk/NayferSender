@@ -29,14 +29,13 @@
     </div>
   </nav>
 
-  <div id="update-banner" style="display:none;background:linear-gradient(90deg,#0a2e1a,#0d3320);border:1px solid #00e676;color:#d8dee3;padding:10px 20px;text-align:center;font-size:14px;position:fixed;top:0;left:0;right:0;z-index:9999;">
-    <span style="color:#00e676;font-weight:bold;">Update available!</span>
-    NayferSender <span id="update-version"></span> is out.
-    <a id="update-link" href="#" target="_blank" style="color:#00e676;text-decoration:underline;margin-left:8px;">Download</a>
-    <button onclick="this.parentElement.style.display='none'" style="background:none;border:none;color:#7a8a97;cursor:pointer;margin-left:12px;font-size:16px;">&times;</button>
-  </div>
-
   <main class="main">
+    <div id="update-banner" style="display:none;background:linear-gradient(90deg,#0a2e1a,#0d3320);border:1px solid #00e676;color:#d8dee3;padding:10px 20px;text-align:center;font-size:14px;border-radius:6px;margin-bottom:16px;">
+      <span style="color:#00e676;font-weight:bold;">Update available!</span>
+      NayferSender <span id="update-version"></span> is out.
+      <a id="update-link" href="#" target="_blank" style="color:#00e676;text-decoration:underline;margin-left:8px;">Download</a>
+      <button onclick="this.parentElement.style.display='none'" style="background:none;border:none;color:#7a8a97;cursor:pointer;margin-left:12px;font-size:16px;">&times;</button>
+    </div>
     {% block content %}{% endblock %}
   </main>
 
