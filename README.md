@@ -35,25 +35,13 @@
 
 ## Screenshots
 
-<p align="center">
-  <img src="static/banners/dashboard.png" alt="Dashboard" width="80%"><br>
-  <em>Dashboard with live stats, active campaigns, and SMTP health overview</em>
-</p>
+<img src="static/banners/step-dashboard.png" alt="Dashboard" width="100%">
 
-<p align="center">
-  <img src="static/banners/settings.png" alt="Settings" width="80%"><br>
-  <em>Settings page with feature toggles, domain throttling, and encoding options</em>
-</p>
+<img src="static/banners/step-settings.png" alt="Settings" width="100%">
 
-<p align="center">
-  <img src="static/banners/smtp.png" alt="SMTP Management" width="80%"><br>
-  <em>SMTP server management with health checks and one-click testing</em>
-</p>
+<img src="static/banners/step-smtp.png" alt="SMTP Management" width="100%">
 
-<p align="center">
-  <img src="static/banners/campaigns.png" alt="Campaigns" width="80%"><br>
-  <em>Campaign composer with real-time sending progress and history</em>
-</p>
+<img src="static/banners/step-campaigns.png" alt="Campaigns" width="100%">
 
 ---
 

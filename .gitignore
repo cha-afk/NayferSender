@@ -11,4 +11,5 @@ recipients.txt
 subjects.txt
 benchmark.py
 static/banners/ai-bg-*.png
+static/banners/ss-bg-*.png
 static/banners/banner-*.jpg
