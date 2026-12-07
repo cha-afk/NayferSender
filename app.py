@@ -176,6 +176,11 @@ def dashboard():
         campaign_status=status, recent_logs=get_recent_logs())
 
 
+@app.route('/guide')
+def guide_page():
+    return render_template('guide.html', page='guide')
+
+
 @app.route('/smtp')
 def smtp_page():
     smtps = load_smtps()

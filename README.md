@@ -151,7 +151,8 @@ NayferSender/
 │   ├── templates.html
 │   ├── recipients.html
 │   ├── settings.html
-│   └── logs.html
+│   ├── logs.html
+│   └── guide.html
 ├── static/
 │   ├── css/style.css      # Green-themed dark UI
 │   ├── js/app.js          # Frontend logic

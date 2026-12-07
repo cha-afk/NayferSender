@@ -16,11 +16,17 @@
       </div>
     </div>
     <ul class="nav-links">
+      <li class="nav-category">Main</li>
       <li><a href="/" class="{% if page == 'dashboard' %}active{% endif %}"><span class="icon">&#9632;</span> Dashboard</a></li>
+      <li><a href="/guide" class="{% if page == 'guide' %}active{% endif %}"><span class="icon">&#10067;</span> How to Use</a></li>
+
+      <li class="nav-category">Campaign</li>
       <li><a href="/smtp" class="{% if page == 'smtp' %}active{% endif %}"><span class="icon">&#9881;</span> SMTP Servers</a></li>
-      <li><a href="/campaigns" class="{% if page == 'campaigns' %}active{% endif %}"><span class="icon">&#9993;</span> Campaigns</a></li>
       <li><a href="/templates" class="{% if page == 'templates' %}active{% endif %}"><span class="icon">&#9998;</span> Templates</a></li>
       <li><a href="/recipients" class="{% if page == 'recipients' %}active{% endif %}"><span class="icon">&#9782;</span> Recipients</a></li>
+      <li><a href="/campaigns" class="{% if page == 'campaigns' %}active{% endif %}"><span class="icon">&#9993;</span> Campaigns</a></li>
+
+      <li class="nav-category">System</li>
       <li><a href="/settings" class="{% if page == 'settings' %}active{% endif %}"><span class="icon">&#9881;</span> Settings</a></li>
       <li><a href="/logs" class="{% if page == 'logs' %}active{% endif %}"><span class="icon">&#9776;</span> Logs</a></li>
     </ul>

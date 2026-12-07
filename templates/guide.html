@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}How to Use{% endblock %}
+{% block content %}
+
+<h2>How to Use</h2>
+<p>Get started with NayferSender in a few simple steps.</p>
+
+<div class="guide-steps">
+
+  <div class="card">
+    <div class="card-header">
+      <span class="step-number">1</span>
+      <h3>Add Your SMTP Servers</h3>
+    </div>
+    <div class="guide-body">
+      <p>Go to <a href="/smtp" style="color:var(--accent)">SMTP Servers</a> and click <strong>Add SMTP</strong>. Enter your SMTP host, port, username, password, and from email.</p>
+      <div class="guide-tip">
+        <strong>Tip:</strong> You can add multiple SMTPs and NayferSender will rotate between them automatically. Use the <strong>Import</strong> button to paste a bulk list.
+      </div>
+      <div class="guide-format">
+        <strong>Format:</strong> <code>host|port|user|pass|from_email</code><br>
+        <strong>Example:</strong> <code>smtp.example.com|587|user@example.com|password|user@example.com</code>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="step-number">2</span>
+      <h3>Create Email Templates</h3>
+    </div>
+    <div class="guide-body">
+      <p>Go to <a href="/templates" style="color:var(--accent)">Templates</a> and create your HTML email template. You can use placeholders and spintax for dynamic content.</p>
+      <div class="guide-format">
+        <strong>Placeholders:</strong><br>
+        <code>{to}</code> — recipient email &nbsp;
+        <code>{date}</code> — current date &nbsp;
+        <code>{time}</code> — current time<br>
+        <code>{random}</code> — random string &nbsp;
+        <code>{uniqid}</code> — unique ID &nbsp;
+        <code>{fromname}</code> — sender name
+      </div>
+      <div class="guide-tip">
+        <strong>Spintax:</strong> Use <code>{Hello|Hi|Hey}</code> syntax to randomly pick a word each send. Great for avoiding spam filters.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="step-number">3</span>
+      <h3>Add Your Recipients</h3>
+    </div>
+    <div class="guide-body">
+      <p>Go to <a href="/recipients" style="color:var(--accent)">Recipients</a> and paste your email list — one per line. You can also import from CSV.</p>
+      <div class="guide-tip">
+        <strong>Tip:</strong> Enable <strong>Email Validation</strong> in Settings to automatically filter out invalid addresses before sending.
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="step-number">4</span>
+      <h3>Configure Settings</h3>
+    </div>
+    <div class="guide-body">
+      <p>Go to <a href="/settings" style="color:var(--accent)">Settings</a> to fine-tune your sending behavior.</p>
+      <div class="guide-grid">
+        <div class="guide-setting">
+          <strong>Delay Between Emails</strong>
+          <span>Wait time between each send (default: 5s)</span>
+        </div>
+        <div class="guide-setting">
+          <strong>SMTP Rotation</strong>
+          <span>Round-robin or random across your SMTPs</span>
+        </div>
+        <div class="guide-setting">
+          <strong>Encoding Rotation</strong>
+          <span>Rotate base64/quoted-printable to avoid filters</span>
+        </div>
+        <div class="guide-setting">
+          <strong>Domain Throttle</strong>
+          <span>Rate-limit sends per domain (e.g. 50/hour to Gmail)</span>
+        </div>
+        <div class="guide-setting">
+          <strong>Multi-threading</strong>
+          <span>Send from multiple threads for faster campaigns</span>
+        </div>
+        <div class="guide-setting">
+          <strong>From Name Rotation</strong>
+          <span>Rotate sender display names across emails</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="step-number">5</span>
+      <h3>Send Your Campaign</h3>
+    </div>
+    <div class="guide-body">
+      <p>Go to <a href="/campaigns" style="color:var(--accent)">Campaigns</a>, pick your template and recipients, set your subject line, then hit <strong>Start Campaign</strong>.</p>
+      <div class="guide-tip">
+        <strong>Tip:</strong> Use the <strong>Send Test Email</strong> button first to verify everything looks good before launching to your full list.
+      </div>
+      <p style="margin-top:12px">Watch your campaign progress in real-time with the live progress bar, success/fail counts, and streaming log feed.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="step-number">?</span>
+      <h3>Tips & Tricks</h3>
+    </div>
+    <div class="guide-body">
+      <ul class="guide-tips-list">
+        <li><strong>A/B Testing:</strong> Drop multiple HTML files in the <code>letter/</code> folder — NayferSender picks one randomly per send.</li>
+        <li><strong>Resume:</strong> If a campaign is interrupted, NayferSender remembers where it stopped. Just restart and it picks up.</li>
+        <li><strong>Subjects:</strong> Add multiple lines to your subjects — one is picked randomly per email.</li>
+        <li><strong>Attachments:</strong> Enable attachments in Settings and point to a folder — all files in it get attached.</li>
+        <li><strong>Test Mode:</strong> Enable Dry Run in Settings to simulate sends without actually delivering emails.</li>
+        <li><strong>Logs:</strong> Check <a href="/logs" style="color:var(--accent)">Logs</a> to see detailed send history with timestamps and status.</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
