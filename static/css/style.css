@@ -137,6 +137,52 @@ body {
   letter-spacing: 0.3px;
 }
 
+.footer-socials {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.footer-socials a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 11px;
+  transition: color 0.2s;
+}
+
+.footer-socials a:hover {
+  color: var(--accent);
+}
+
+.tg-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.contact-link {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 8px 20px;
+  background: var(--accent-dim);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.contact-link:hover {
+  background: rgba(0, 230, 118, 0.15);
+  box-shadow: var(--glow);
+}
+
 /* Main Content */
 .main {
   margin-left: 240px;

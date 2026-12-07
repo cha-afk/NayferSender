@@ -180,6 +180,10 @@ def dashboard():
 def guide_page():
     return render_template('guide.html', page='guide')
 
+@app.route('/contact')
+def contact_page():
+    return render_template('contact.html', page='contact')
+
 
 @app.route('/smtp')
 def smtp_page():
