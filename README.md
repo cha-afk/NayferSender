@@ -173,6 +173,10 @@ No databases. No Docker. No complex setup. Just Python.
 
 ---
 
+## Disclaimer
+
+> This tool is provided **for educational purposes only**. The developers are not responsible for any misuse of this software. Use it responsibly and in compliance with all applicable laws, including anti-spam regulations (CAN-SPAM, GDPR, etc.). Only send emails to recipients who have given consent.
+
 ## License
 
 MIT - do whatever you want with it.

@@ -241,8 +241,11 @@ SMTP_STATUS_FILE = os.path.join(DATA_DIR, 'smtp_status.json')
 
 def load_smtp_statuses():
     if os.path.exists(SMTP_STATUS_FILE):
-        with open(SMTP_STATUS_FILE, 'r', encoding='utf-8') as f:
-            return json.load(f)
+        try:
+            with open(SMTP_STATUS_FILE, 'r', encoding='utf-8') as f:
+                return json.load(f)
+        except (json.JSONDecodeError, ValueError):
+            return {}
     return {}
 
 
