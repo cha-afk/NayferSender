@@ -23,6 +23,7 @@
           <th>Host</th>
           <th>Port</th>
           <th>Username</th>
+          <th>Password</th>
           <th>From Email</th>
           <th>Status</th>
           <th>Actions</th>
@@ -34,9 +35,15 @@
           <td>{{ s.host }}</td>
           <td>{{ s.port }}</td>
           <td>{{ s.user }}</td>
+          <td class="pass-cell">
+            <span class="pass-mask">••••••••</span>
+            <span class="pass-text" style="display:none">{{ s.pass }}</span>
+            <button class="btn-eye" onclick="togglePass(this)" title="Show/Hide">&#128065;</button>
+          </td>
           <td>{{ s.from }}</td>
           <td><span class="badge badge-purple" id="st-{{ loop.index0 }}">Unknown</span></td>
           <td>
+            <button class="btn btn-secondary btn-sm" onclick="editSmtp({{ loop.index0 }}, '{{ s.host }}', {{ s.port }}, '{{ s.user }}', '{{ s.pass|replace("'", "\\'") }}', '{{ s.from }}')">Edit</button>
             <button class="btn btn-secondary btn-sm" onclick="testOne({{ loop.index0 }})">Test</button>
             <button class="btn btn-danger btn-sm" onclick="deleteSmtp({{ loop.index0 }})">Delete</button>
           </td>
@@ -77,6 +84,42 @@
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" onclick="document.getElementById('add-modal').classList.remove('active')">Cancel</button>
         <button type="submit" class="btn btn-primary">Add SMTP</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit SMTP Modal -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <h3>Edit SMTP Server</h3>
+    <form id="edit-smtp-form">
+      <input type="hidden" name="idx" id="edit-idx">
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Host</label>
+          <input class="form-control" name="host" id="edit-host" required>
+        </div>
+        <div class="form-group">
+          <label>Port</label>
+          <input class="form-control" name="port" id="edit-port" type="number" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input class="form-control" name="user" id="edit-user" required>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input class="form-control" name="pass" id="edit-pass" type="password" required>
+      </div>
+      <div class="form-group">
+        <label>From Email</label>
+        <input class="form-control" name="from_email" id="edit-from" placeholder="sender@example.com">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('edit-modal').classList.remove('active')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
       </div>
     </form>
   </div>
@@ -167,12 +210,45 @@ function deleteSmtp(i) {
   });
 }
 
+function togglePass(btn) {
+  const cell = btn.parentElement;
+  const mask = cell.querySelector('.pass-mask');
+  const text = cell.querySelector('.pass-text');
+  if (mask.style.display === 'none') {
+    mask.style.display = '';
+    text.style.display = 'none';
+  } else {
+    mask.style.display = 'none';
+    text.style.display = '';
+  }
+}
+
+function editSmtp(i, host, port, user, pass, from) {
+  document.getElementById('edit-idx').value = i;
+  document.getElementById('edit-host').value = host;
+  document.getElementById('edit-port').value = port;
+  document.getElementById('edit-user').value = user;
+  document.getElementById('edit-pass').value = pass;
+  document.getElementById('edit-from').value = from;
+  document.getElementById('edit-modal').classList.add('active');
+}
+
+document.getElementById('edit-smtp-form').onsubmit = function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  const idx = fd.get('idx');
+  fetch('/api/smtp/edit/' + idx, {method:'POST', body:fd}).then(r => r.json()).then(d => {
+    if (d.ok) { showToast('SMTP updated', 'success'); setTimeout(() => location.reload(), 500); }
+    else showToast(d.error, 'error');
+  });
+};
+
 document.getElementById('add-smtp-form').onsubmit = function(e) {
   e.preventDefault();
   const fd = new FormData(this);
   fetch('/api/smtp/add', {method:'POST', body:fd}).then(r => r.json()).then(d => {
-    if (d.ok) location.reload();
-    else alert(d.error);
+    if (d.ok) { showToast('SMTP added', 'success'); setTimeout(() => location.reload(), 500); }
+    else showToast(d.error, 'error');
   });
 };
 
@@ -183,9 +259,9 @@ document.getElementById('import-form').onsubmit = function(e) {
     if (d.ok) {
       let msg = 'Added ' + d.added + ' SMTP(s)';
       if (d.skipped) msg += ', skipped ' + d.skipped + ' invalid line(s)';
-      alert(msg);
-      location.reload();
-    } else alert(d.error);
+      showToast(msg, 'success');
+      setTimeout(() => location.reload(), 800);
+    } else showToast(d.error, 'error');
   });
 };
 

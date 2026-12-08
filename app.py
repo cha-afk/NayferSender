@@ -8,7 +8,7 @@ import urllib.request
 from datetime import datetime
 from flask import Flask, render_template, request, jsonify, Response
 
-CURRENT_VERSION = '1.0.0'
+CURRENT_VERSION = '1.1.0'
 
 if getattr(sys, 'frozen', False):
     BASE_DIR = os.environ.get('NAYFERSENDER_BASE', os.path.dirname(sys.executable))
@@ -314,6 +314,26 @@ def api_smtp_add():
         'host': host, 'port': int(port), 'user': user,
         'pass': passwd, 'from': from_email
     })
+    save_smtps(smtps)
+    return jsonify({'ok': True})
+
+
+@app.route('/api/smtp/edit/<int:idx>', methods=['POST'])
+def api_smtp_edit(idx):
+    smtps = load_smtps()
+    if idx >= len(smtps):
+        return jsonify({'ok': False, 'error': 'Invalid index'})
+    host = request.form.get('host', '').strip()
+    port = request.form.get('port', '587').strip()
+    user = request.form.get('user', '').strip()
+    passwd = request.form.get('pass', '').strip()
+    from_email = request.form.get('from_email', '').strip() or user
+    if not host or not user or not passwd:
+        return jsonify({'ok': False, 'error': 'Missing fields'})
+    smtps[idx] = {
+        'host': host, 'port': int(port), 'user': user,
+        'pass': passwd, 'from': from_email
+    }
     save_smtps(smtps)
     return jsonify({'ok': True})
 

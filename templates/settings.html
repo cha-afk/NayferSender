@@ -183,7 +183,7 @@ document.getElementById('settings-form').onsubmit = function(e) {
   e.preventDefault();
   const fd = new FormData(this);
   fetch('/api/settings', {method:'POST', body:fd}).then(r => r.json()).then(d => {
-    alert(d.ok ? 'Settings saved!' : 'Error: ' + d.error);
+    showToast(d.ok ? 'Settings saved!' : d.error, d.ok ? 'success' : 'error');
   });
 };
 </script>

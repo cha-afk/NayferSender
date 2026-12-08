@@ -21,7 +21,7 @@ def open_browser():
 if __name__ == '__main__':
     print()
     print('  +--------------------------------------------+')
-    print('  |         NayferSender v1.0.0                 |')
+    print('  |         NayferSender v1.1.0                 |')
     print('  |         http://127.0.0.1:5000              |')
     print('  +--------------------------------------------+')
     print()

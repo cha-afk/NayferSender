@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.0-00e676?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/version-1.1.0-00e676?style=flat-square" alt="Version">
   <img src="https://img.shields.io/badge/python-3.8+-00e676?style=flat-square&logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/license-MIT-00e676?style=flat-square" alt="License">
   <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Mac%20%7C%20Linux-00e676?style=flat-square" alt="Platform">

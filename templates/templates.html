@@ -105,7 +105,7 @@ function saveTemplate() {
   const fd = new FormData();
   fd.set('content', document.getElementById('template-editor').value);
   fetch('/api/template/' + encodeURIComponent(currentFile), {method:'POST', body:fd}).then(r => r.json()).then(d => {
-    alert(d.ok ? 'Saved!' : 'Error: ' + d.error);
+    showToast(d.ok ? 'Saved!' : d.error, d.ok ? 'success' : 'error');
   });
 }
 
@@ -131,7 +131,7 @@ document.getElementById('new-template-form').onsubmit = function(e) {
   const fd = new FormData(this);
   fetch('/api/template/new', {method:'POST', body:fd}).then(r => r.json()).then(d => {
     if (d.ok) location.reload();
-    else alert(d.error);
+    else showToast(d.error, 'error');
   });
 };
 
@@ -139,7 +139,7 @@ document.getElementById('subjects-form').onsubmit = function(e) {
   e.preventDefault();
   const fd = new FormData(this);
   fetch('/api/subjects', {method:'POST', body:fd}).then(r => r.json()).then(d => {
-    alert(d.ok ? 'Subjects saved!' : 'Error: ' + d.error);
+    showToast(d.ok ? 'Subjects saved!' : d.error, d.ok ? 'success' : 'error');
   });
 };
 </script>

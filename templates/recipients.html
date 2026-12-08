@@ -114,7 +114,7 @@ function saveList() {
   const fd = new FormData();
   fd.set('emails', document.getElementById('list-editor').value);
   fetch('/api/recipients/' + encodeURIComponent(currentList), {method:'POST', body:fd}).then(r => r.json()).then(d => {
-    alert(d.ok ? 'Saved! ' + d.count + ' emails.' : 'Error: ' + d.error);
+    showToast(d.ok ? 'Saved! ' + d.count + ' emails.' : d.error, d.ok ? 'success' : 'error');
   });
 }
 
@@ -143,7 +143,7 @@ function deduplicate() {
   const lines = ta.value.split('\n').map(l => l.trim().toLowerCase()).filter(Boolean);
   const unique = [...new Set(lines)];
   ta.value = unique.join('\n');
-  alert('Removed ' + (lines.length - unique.length) + ' duplicates. ' + unique.length + ' unique emails remain.');
+  showToast('Removed ' + (lines.length - unique.length) + ' duplicates. ' + unique.length + ' unique emails remain.', 'success');
 }
 
 document.getElementById('new-list-form').onsubmit = function(e) {
@@ -151,7 +151,7 @@ document.getElementById('new-list-form').onsubmit = function(e) {
   const fd = new FormData(this);
   fetch('/api/recipients/new', {method:'POST', body:fd}).then(r => r.json()).then(d => {
     if (d.ok) location.reload();
-    else alert(d.error);
+    else showToast(d.error, 'error');
   });
 };
 </script>

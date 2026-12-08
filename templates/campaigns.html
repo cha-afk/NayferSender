@@ -62,6 +62,21 @@
   </form>
 </div>
 
+<!-- Test Email Modal -->
+<div class="modal-overlay" id="test-modal">
+  <div class="modal">
+    <h3>Send Test Email</h3>
+    <div class="form-group">
+      <label>Recipient</label>
+      <input class="form-control" id="test-email-input" type="email" placeholder="you@example.com" required>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" onclick="document.getElementById('test-modal').classList.remove('active')">Cancel</button>
+      <button type="button" class="btn btn-primary" onclick="sendTestEmail()">Send</button>
+    </div>
+  </div>
+</div>
+
 <!-- Live Campaign Panel -->
 <div class="card" id="live-panel" style="display:none">
   <div class="card-header">
@@ -131,20 +146,28 @@ document.getElementById('campaign-form').onsubmit = function(e) {
       document.getElementById('live-log').innerHTML = '';
       startSSE();
     } else {
-      alert(d.error);
+      showToast(d.error, 'error');
     }
   });
 };
 
 document.getElementById('test-send-btn').onclick = function() {
-  const email = prompt('Send test email to:');
+  document.getElementById('test-email-input').value = '';
+  document.getElementById('test-modal').classList.add('active');
+  setTimeout(() => document.getElementById('test-email-input').focus(), 100);
+};
+
+function sendTestEmail() {
+  const email = document.getElementById('test-email-input').value.trim();
   if (!email) return;
+  document.getElementById('test-modal').classList.remove('active');
   const fd = new FormData(document.getElementById('campaign-form'));
   fd.set('test_email', email);
+  showToast('Sending test email...', 'info');
   fetch('/api/campaign/test', {method:'POST', body:fd}).then(r => r.json()).then(d => {
-    alert(d.ok ? 'Test email sent!' : 'Failed: ' + d.error);
+    showToast(d.ok ? 'Test email sent to ' + email : 'Failed: ' + d.error, d.ok ? 'success' : 'error');
   });
-};
+}
 
 function startSSE() {
   evtSource = new EventSource('/api/campaign/progress');
