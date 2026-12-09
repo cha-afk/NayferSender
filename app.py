@@ -3,6 +3,8 @@ import sys
 import json
 import time
 import random
+import signal
+import subprocess
 import threading
 import urllib.request
 from datetime import datetime
@@ -955,12 +957,14 @@ _update_cache = {'version': None, 'url': None, 'checked': 0}
 @app.route('/api/update-check')
 def api_update_check():
     now = time.time()
+    frozen = getattr(sys, 'frozen', False)
     if _update_cache['version'] and now - _update_cache['checked'] < 3600:
         return jsonify({
             'current': CURRENT_VERSION,
             'latest': _update_cache['version'],
             'update_available': _update_cache['version'] != CURRENT_VERSION,
             'url': _update_cache['url'],
+            'frozen': frozen,
         })
     try:
         headers = {'Accept': 'application/vnd.github.v3+json', 'User-Agent': 'NayferSender'}
@@ -985,6 +989,7 @@ def api_update_check():
             'latest': latest,
             'update_available': latest != CURRENT_VERSION,
             'url': url,
+            'frozen': frozen,
         })
     except Exception:
         return jsonify({
@@ -992,7 +997,76 @@ def api_update_check():
             'latest': None,
             'update_available': False,
             'url': None,
+            'frozen': frozen,
         })
+
+
+@app.route('/api/update/apply', methods=['POST'])
+def api_update_apply():
+    if not getattr(sys, 'frozen', False):
+        return jsonify({'ok': False, 'error': 'Auto-update only works with the .exe build. Pull the latest code instead.'})
+
+    try:
+        headers = {'Accept': 'application/vnd.github.v3+json', 'User-Agent': 'NayferSender'}
+        try:
+            token = subprocess.check_output(['gh', 'auth', 'token'], stderr=subprocess.DEVNULL, timeout=3).decode().strip()
+            if token:
+                headers['Authorization'] = f'token {token}'
+        except Exception:
+            pass
+
+        req = urllib.request.Request(
+            'https://api.github.com/repos/cha-afk/NayferSender/releases/latest',
+            headers=headers
+        )
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            data = json.loads(resp.read())
+
+        asset_url = None
+        for asset in data.get('assets', []):
+            if asset['name'].lower().endswith('.exe'):
+                asset_url = asset['browser_download_url']
+                break
+
+        if not asset_url:
+            return jsonify({'ok': False, 'error': 'No .exe found in the latest release.'})
+
+        exe_path = sys.executable
+        exe_dir = os.path.dirname(exe_path)
+        exe_name = os.path.basename(exe_path)
+        new_exe = os.path.join(exe_dir, 'NayferSender_update.exe')
+        bat_path = os.path.join(exe_dir, '_update.bat')
+
+        req = urllib.request.Request(asset_url, headers={'User-Agent': 'NayferSender'})
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            with open(new_exe, 'wb') as f:
+                while True:
+                    chunk = resp.read(65536)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+
+        with open(bat_path, 'w') as f:
+            f.write('@echo off\n')
+            f.write('echo Updating NayferSender...\n')
+            f.write('timeout /t 3 /nobreak >nul\n')
+            f.write(f'del "{exe_path}"\n')
+            f.write(f'move "{new_exe}" "{exe_path}"\n')
+            f.write(f'start "" "{exe_path}"\n')
+            f.write(f'del "%~f0"\n')
+
+        subprocess.Popen(
+            ['cmd', '/c', bat_path],
+            creationflags=0x00000008 | 0x00000200,
+            close_fds=True
+        )
+
+        threading.Thread(target=lambda: (time.sleep(1), os._exit(0)), daemon=True).start()
+
+        return jsonify({'ok': True, 'msg': 'Updating... the app will restart automatically.'})
+
+    except Exception as e:
+        return jsonify({'ok': False, 'error': str(e)})
 
 
 if __name__ == '__main__':

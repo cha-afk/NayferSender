@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NayferSender - {% block title %}Dashboard{% endblock %}</title>
-  <link rel="stylesheet" href="/static/css/style.css?v=8">
+  <link rel="stylesheet" href="/static/css/style.css?v=9">
 </head>
 <body>
   <nav class="sidebar">
@@ -50,7 +50,8 @@
     <div id="update-banner" style="display:none;background:linear-gradient(90deg,#0a2e1a,#0d3320);border:1px solid #00e676;color:#d8dee3;padding:10px 20px;text-align:center;font-size:14px;border-radius:6px;margin-bottom:16px;">
       <span style="color:#00e676;font-weight:bold;">Update available!</span>
       NayferSender <span id="update-version"></span> is out.
-      <a id="update-link" href="#" target="_blank" style="color:#00e676;text-decoration:underline;margin-left:8px;">Download</a>
+      <a id="update-link" href="#" target="_blank" style="color:#00e676;text-decoration:underline;margin-left:8px;display:none;">Download</a>
+      <button id="update-btn" onclick="applyUpdate()" style="display:none;background:#00e676;color:#0d1117;border:none;padding:4px 14px;border-radius:4px;cursor:pointer;font-weight:bold;margin-left:8px;font-size:13px;">Update Now</button>
       <button onclick="this.parentElement.style.display='none'" style="background:none;border:none;color:#7a8a97;cursor:pointer;margin-left:12px;font-size:16px;">&times;</button>
     </div>
     {% block content %}{% endblock %}
@@ -58,13 +59,42 @@
 
   <script src="/static/js/app.js"></script>
   <script>
+  var _updateFrozen = false;
   fetch('/api/update-check').then(r=>r.json()).then(d=>{
     if(d.update_available && d.latest){
+      _updateFrozen = d.frozen || false;
       document.getElementById('update-version').textContent='v'+d.latest;
-      document.getElementById('update-link').href=d.url||'https://github.com/cha-afk/NayferSender/releases';
+      if(_updateFrozen){
+        document.getElementById('update-btn').style.display='inline-block';
+      } else {
+        var link = document.getElementById('update-link');
+        link.href=d.url||'https://github.com/cha-afk/NayferSender/releases';
+        link.style.display='inline';
+      }
       document.getElementById('update-banner').style.display='block';
     }
   }).catch(()=>{});
+
+  function applyUpdate(){
+    var btn = document.getElementById('update-btn');
+    btn.disabled = true;
+    btn.textContent = 'Downloading...';
+    fetch('/api/update/apply', {method:'POST'}).then(r=>r.json()).then(d=>{
+      if(d.ok){
+        btn.textContent = 'Restarting...';
+        showToast('Update downloaded! Restarting...', 'success');
+        setTimeout(()=>{ location.reload(); }, 6000);
+      } else {
+        btn.textContent = 'Update Now';
+        btn.disabled = false;
+        showToast(d.error || 'Update failed', 'error');
+      }
+    }).catch(()=>{
+      btn.textContent = 'Update Now';
+      btn.disabled = false;
+      showToast('Update failed — check your connection', 'error');
+    });
+  }
   </script>
   {% block scripts %}{% endblock %}
 </body>
