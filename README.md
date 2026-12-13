@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="static/banners/banner-1-hero.png" alt="NayferSender" width="100%">
+  <img src="banner-v2.png" alt="NayferSender" width="100%">
 </p>
 
 <p align="center">
@@ -88,7 +88,7 @@ The output is `dist/NayferSender.exe` — a single portable file you can share w
 
 Go to **SMTP Servers** in the sidebar and click **Add SMTP**, or edit `smtps.txt`:
 
-```
+``
 # Format: host|port|user|pass|from_email
 smtp.example.com|587|user@example.com|yourpassword|user@example.com
 ```
