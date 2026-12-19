@@ -300,17 +300,21 @@ def build_message(smtp_info, to, subject, letter, config):
     if feat(config, 'encodingRotation'):
         use_base64 = random.choice([True, False])
 
-    msg = MIMEMultipart('mixed')
-    msg['From'] = f'"{from_name}" <{from_email}>'
-    msg['To'] = to
-    msg['Subject'] = subject_final
-    msg['Date'] = formatdate(localtime=True)
-    msg['Message-ID'] = make_msgid(domain=domain)
-    msg['MIME-Version'] = '1.0'
-    msg['List-Unsubscribe'] = f'<mailto:unsubscribe@{domain}?subject=unsubscribe>'
-
-    if feat(config, 'replyTo'):
-        msg['Reply-To'] = from_email
+    has_attachments = False
+    att_parts = []
+    if feat(config, 'attachments'):
+        att_folder = os.path.join(BASE_DIR, config['attachments'].get('folder', 'attachments'))
+        if os.path.isdir(att_folder):
+            for fname in os.listdir(att_folder):
+                fpath = os.path.join(att_folder, fname)
+                if os.path.isfile(fpath):
+                    with open(fpath, 'rb') as af:
+                        part = MIMEBase('application', 'octet-stream')
+                        part.set_payload(af.read())
+                    encoders.encode_base64(part)
+                    part.add_header('Content-Disposition', f'attachment; filename="{fname}"')
+                    att_parts.append(part)
+            has_attachments = len(att_parts) > 0
 
     alt = MIMEMultipart('alternative')
 
@@ -335,20 +339,23 @@ def build_message(smtp_info, to, subject, letter, config):
             part = MIMEText(body, 'plain', 'utf-8')
         alt.attach(part)
 
-    msg.attach(alt)
+    if has_attachments:
+        msg = MIMEMultipart('mixed')
+        msg.attach(alt)
+        for ap in att_parts:
+            msg.attach(ap)
+    else:
+        msg = alt
 
-    if feat(config, 'attachments'):
-        att_folder = os.path.join(BASE_DIR, config['attachments'].get('folder', 'attachments'))
-        if os.path.isdir(att_folder):
-            for fname in os.listdir(att_folder):
-                fpath = os.path.join(att_folder, fname)
-                if os.path.isfile(fpath):
-                    with open(fpath, 'rb') as af:
-                        part = MIMEBase('application', 'octet-stream')
-                        part.set_payload(af.read())
-                    encoders.encode_base64(part)
-                    part.add_header('Content-Disposition', f'attachment; filename="{fname}"')
-                    msg.attach(part)
+    msg['From'] = f'"{from_name}" <{from_email}>'
+    msg['To'] = to
+    msg['Subject'] = subject_final
+    msg['Date'] = formatdate(localtime=True)
+    msg['Message-ID'] = make_msgid(domain=domain)
+    msg['List-Unsubscribe'] = f'<mailto:unsubscribe@{domain}?subject=unsubscribe>'
+
+    if feat(config, 'replyTo'):
+        msg['Reply-To'] = from_email
 
     return msg, from_email
 
